@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # [연구자 2] 커스텀 주피터 환경
+  researcher-2-jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile.jupyter
+    container_name: r2-jupyter
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./shared:/home/jovyan/work
+    # Mission Artifacts
+    # 연구자 2/shared/model.pkl
+    # 연구자 2/shared/result.csv
+
+    # Environment Variables
+    env_file: .env
+    environment:
+      - JUPYTER_TOKEN=${JUPYTER_TOKEN}
+
+  # [연구자 2] 실시간 예측 API 서버 (FastAPI)
+  researcher-2-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: r2-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./shared:/app/shared:ro # 모델 로드를 위해 공유 볼륨 연결 (Read-only)
+    depends_on:
+      - researcher-2-jupyter

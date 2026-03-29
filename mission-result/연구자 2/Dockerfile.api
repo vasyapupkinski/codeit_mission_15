@@ -1,0 +1,21 @@
+# 1. Base Image
+FROM python:3.12-slim
+
+# 2. Working Directory
+WORKDIR /app
+
+# 3. Install dependencies
+# (requirements.txt는 docker-compose에서 빌드 시점에 복사됨)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 4. Copy app code
+COPY main.py .
+
+# 5. Runtime environment
+# shared 폴더는 docker-compose의 volume으로 연결됨
+ENV PYTHONUNBUFFERED=1
+
+# 6. Run FastAPI server
+# Rendered at port 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
